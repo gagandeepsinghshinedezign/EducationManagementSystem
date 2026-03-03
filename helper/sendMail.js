@@ -28,6 +28,18 @@ async function sendMail(to, html, subject) {
     }
 }
 
+function replaceVariablesInTemplate(template, variables) {
+    try {
+        for (const key in variables) {
+            template = template.replace(new RegExp(key, 'g'), variables[key])
+        }
+        return template;
+    } catch (error) {
+        return '';
+    }
+}
+
 module.exports = {
-    sendMail
+    sendMail,
+    replaceVariablesInTemplate
 }

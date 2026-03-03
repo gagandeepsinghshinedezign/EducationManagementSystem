@@ -4,9 +4,11 @@ const { comparePassword, generateHashPassword } = require("../../../helper/bcryp
 const { UserModel, UserTokenModal, RoleModel } = require("../../../databaseModels");
 const { Activity } = require("../../../constants/enum");
 
-const {randomStringGenerator} = require("../../../helper/common");
+const { randomStringGenerator } = require("../../../helper/common");
 const { otpTypes } = require("../../../constants/enum");
 const { sendEmailVerificationOtp } = require("../../../helper/emailService");
+const { templatesSlug } = require("../../../constants/global");
+const { verify } = require("jsonwebtoken");
 
 
 module.exports = {
@@ -106,25 +108,81 @@ module.exports = {
 
             const user = await UserModel.create(userObj);
 
-            const token = randomStringGenerator(4,true);
+            const token = randomStringGenerator(4, true);
 
             await UserTokenModal.create({
                 userId: user._id,
                 token: token,
                 tokenType: otpTypes.SignUp
             })
+            if (user.email) {
+                try {
+                    const sendTo = user.email;
+                    const TemSlug = templatesSlug.SignUpByEmail;
+                    const OTPType = otpTypes.SignUp;
 
-            await sendEmailVerificationOtp(email, token, firstName, "emailVerificationOtp", user._id, otpTypes.SignUp);
-
+                    await sendEmailVerificationOtp(sendTo, token, firstName, TemSlug, user._id, OTPType);
+                } catch (error) {
+                    console.log("Error in sending email-->", error);
+                }
+            }
             return res
                 .status(statusCode.OK)
                 .send({ message: "Signup successful. Please verify your email." })
+
+        } catch (error) {
+            console.log("error-->", error);
+
+        }
+    },
+
+    /**
+     * @description verify email otp
+     */
+
+    verifyEmailOtp: async (req, res) => {
+        try {
+            let { userId, otp } = req.body;
+
+            if (!userId || !otp) {
+                return res
+                    .status(statusCode.BAD_REQUEST)
+                    .send({ message: "userId and otp are required." })
+            }
+
+            const userTokenDoc = await UserTokenModal.findOne({ userId: userId, token: otp, tokenType: otpTypes.SignUp });
+
+            if (!userTokenDoc) {
+                return res
+                    .status(statusCode.BAD_REQUEST)
+                    .send({ message: "Invalid otp." })
+            }
+            const userExist = await UserModel.findById(userId);
+
+            console.log("userExist-->", userExist);
+
+            if (!userExist) {
+                return res
+                    .status(statusCode.BAD_REQUEST)
+                    .send({ message: "Invalid user." })
+            }
+
+            await UserModel.findByIdAndUpdate(userId, { isEmailVerified: true });
+
+            await UserTokenModal.findByIdAndDelete(userTokenDoc._id);
+
+            return res
+                .status(statusCode.OK)
+                .send({ message: "Email verified successfully." })
+
 
 
 
         } catch (error) {
             console.log("error-->", error);
-
+            return res
+                .status(statusCode.BAD_REQUEST)
+                .send({ message: error?.message || "Something Wrong." })
         }
     }
 }

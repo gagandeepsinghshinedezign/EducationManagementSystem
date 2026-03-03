@@ -1,5 +1,6 @@
 const config = require("../config");
-const { sendMail } = require("./sendMail");
+const { findTemplate } = require("./common");
+const { sendMail, replaceVariablesInTemplate } = require("./sendMail");
 
 module.exports = {
 
@@ -10,12 +11,12 @@ module.exports = {
                 return;
             }
 
-            // const emailTemplate = findTemplate(templateSlug);
+            const emailTemplate = findTemplate(templateSlug);
 
-            // if (!emailTemplate) {
-            //     console.warn(`Email template not found for slug: ${templateSlug}`);
-            //     return;
-            // }
+            if (!emailTemplate) {
+                console.warn(`Email template not found for slug: ${templateSlug}`);
+                return;
+            }
 
             // Create verification link with userId if available
             let verificationLink = `${config.env.userURL}/otp-verification?Code=${token}`;
@@ -31,24 +32,24 @@ module.exports = {
 
             // console.log("verifcationlink", verificationLink)
 
-            // const variables = {
-            //     '{{subject}}': emailTemplate.subject || '',
-            //     '{{logo}}': `${config.env.backendURL}/images/new-challenger-logo.png`,
-            //     '{{bullImg}}': `${config.env.backendURL}/images/bullseye.png`,
-            //     '{{project}}': config.env.projectName || '',
-            //     '{{name}}': name || 'Dear User,',
-            //     '{{otp}}': token || '',
-            //     '{{year}}': new Date().getFullYear(),
-            //     '{{email}}': recipient,
-            //     '{{link}}': verificationLink,
-            //     '{{coFounder}}': config.env.co_founder || '',
-            //     '{{frontendURL}}': config.env.frontendURL || '',
-            // };
+            const variables = {
+                '{{subject}}': emailTemplate.subject || '',
+                '{{logo}}': `${config.env.backendURL}/images/new-challenger-logo.png`,
+                '{{bullImg}}': `${config.env.backendURL}/images/bullseye.png`,
+                '{{project}}': config.env.projectName || '',
+                '{{name}}': name || 'Dear User,',
+                '{{otp}}': token || '',
+                '{{year}}': new Date().getFullYear(),
+                '{{email}}': recipient,
+                '{{link}}': verificationLink,
+                '{{coFounder}}': config.env.co_founder || '',
+                '{{frontendURL}}': config.env.frontendURL || '',
+            };
 
-            // const subject = replaceVariablesInTemplate(emailTemplate.subject, variables);
-            // const html = replaceVariablesInTemplate(emailTemplate.html, variables);
+            const subject = replaceVariablesInTemplate(emailTemplate.subject, variables);
+            const html = replaceVariablesInTemplate(emailTemplate.html, variables);
 
-            await sendMail(recipient, html="", subject="OTP Verification");
+            await sendMail(recipient, html, subject );
             console.log(`Email sent to ${recipient} using template: ${templateSlug}`);
         } catch (error) {
             console.error(`Failed to send email to ${recipient}: ${error.message}`);

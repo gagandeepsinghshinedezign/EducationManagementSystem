@@ -13,4 +13,10 @@ const router=express.Router();
  */
     router.post('/signup',controller.signup);
 
+    /**
+     * @description verify otp
+     */
+
+    router.post('/verify-email-otp', controller.verifyEmailOtp);
+
 module.exports=router;

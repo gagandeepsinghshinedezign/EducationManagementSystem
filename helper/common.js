@@ -1,4 +1,5 @@
 
+const { templates } = require('../seeders/templates');
 /**
  * @description random string generator
  */
@@ -14,6 +15,15 @@ function randomStringGenerator (length, isOtp = false) {
     return result;
 }
 
+/**
+ * @description find template by slug
+ */
+
+function findTemplate(slug){
+    return templates?.find(template=> template.slug===slug);
+}
+
 module.exports = {  
-    randomStringGenerator
+    randomStringGenerator,
+    findTemplate
 }
