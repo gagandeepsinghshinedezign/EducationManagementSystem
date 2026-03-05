@@ -1,12 +1,13 @@
 const express = require('express');
 const controller = require('./controller');
 const router=express.Router();
+const validator = require('./validator');
 
 /**
  *@description login
  */
 
- router.post('/login',controller.login);
+ router.post('/login',validator.login,controller.login);
 
 /**
  *@description signup

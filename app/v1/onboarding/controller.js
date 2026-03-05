@@ -9,6 +9,7 @@ const { otpTypes } = require("../../../constants/enum");
 const { sendEmailVerificationOtp } = require("../../../helper/emailService");
 const { templatesSlug } = require("../../../constants/global");
 const { verify } = require("jsonwebtoken");
+const { generateToken } = require("../../../helper/jwt");
 
 
 module.exports = {
@@ -40,6 +41,12 @@ module.exports = {
                 return res
                     .status(statusCode.BAD_REQUEST)
                     .send({ message: "Invalid credentials." })
+            }
+
+            if(userExist.isEmailVerified === false){
+                return res
+                    .status(statusCode.BAD_REQUEST)
+                    .send({ message: "Please verify your email before login." })
             }
 
             const token = await generateToken(user);
@@ -174,8 +181,6 @@ module.exports = {
             return res
                 .status(statusCode.OK)
                 .send({ message: "Email verified successfully." })
-
-
 
 
         } catch (error) {

@@ -1,8 +1,8 @@
 const jwt = require('jsonwebtoken');
-const { JWT_SECRET_KEY } = require('../config');
+const config = require('../config');
 
-function generateToken(payload) {
-    let token = jwt.sign(JSON.stringify(payload), JWT_SECRET_KEY, { expiresIn: '1d' });
+async function generateToken(payload) {
+    let token = jwt.sign(JSON.stringify(payload), config.env.JWT_SECRET_KEY);
     return token;
 }
 
